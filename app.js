@@ -18,6 +18,7 @@ const st = {
   undo: [], redo: []
 };
 let model = null, weights = null, fb = null, centers = null, downloads = null;
+const inClaude = !!(window.claude && window.claude.use);
 
 // ---------- capability ----------
 (async () => { try { if (window.claude && claude.use) downloads = await claude.use('downloads'); } catch (e) { downloads = null; } updateExportButtons(); })();
@@ -361,13 +362,18 @@ function importJSON(obj) {
 
 // ---------- exports ----------
 function updateExportButtons() {
-  const ok = !!downloads;
+  const ok = !!downloads || !inClaude;
   $('#pdfBtn').disabled = !ok || !st.measures.length; $('#jsonBtn').disabled = !ok || !st.measures.length;
   $('#dlNote').hidden = ok;
 }
 const fileBase = () => (st.title || 'Drums').replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '_') + '_Drums';
 async function saveFile(name, data) {
-  if (!downloads) { toast('이 화면에서는 파일 저장을 쓸 수 없어요.', true); return; }
+  if (!downloads) { // ordinary web page: plain browser download
+    const blob = data instanceof Blob ? data : new Blob([data], { type: /\.json$/.test(name) ? 'application/json' : 'application/octet-stream' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(name + ' 파일을 저장했어요.'); return;
+  }
   try { await downloads.save({ filename: name, data }); toast(name + ' 저장을 요청했어요.'); }
   catch (e) { if (e && e.code === 'declined') return; toast('저장하지 못했어요 (' + (e && e.code || e) + ')', true); }
 }

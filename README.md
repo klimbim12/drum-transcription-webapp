@@ -24,7 +24,7 @@ python3 -m http.server 8000
 
 라이브러리는 jsDelivr CDN에서 불러옵니다: TensorFlow.js 4.22.0, VexFlow 4.2.5, jsPDF 4.2.1, svg2pdf.js 2.9.0.
 
-참고: JSON/PDF 저장 버튼은 Claude 아티팩트의 `downloads` 기능을 사용합니다. 일반 웹 서버에서 쓰려면 `app.js`의 `saveFile`을 `<a download>` 방식으로 바꾸면 됩니다.
+`index.html`을 파일로 바로 열면(file://) 모델 파일을 읽지 못하니 꼭 웹 서버로 여세요. GitHub Pages로도 열 수 있습니다. PDF/JSON 저장은 Claude 아티팩트에서는 `downloads` 기능을, 일반 웹 페이지에서는 브라우저 다운로드를 씁니다.
 
 ## 파일
 - `index.html` 화면과 스타일
